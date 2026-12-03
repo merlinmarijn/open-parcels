@@ -82,6 +82,28 @@ describe("linking untracked parcels", () => {
     expect(link?.connection_id).toBe(connection.id);
   });
 
+  it("links a parcel a shop handed off, so the carrier itself tracks it", async () => {
+    const parcelId = await insertParcel("dhl", "TESTDHL000001");
+    const shop = await context.services.connections.create({
+      provider: "demo_shop",
+      kind: "shop",
+      label: "Shop",
+      config: {},
+      secret: null,
+    });
+    await context.services.db
+      .insertInto("parcel_connections")
+      .values({
+        parcel_id: parcelId,
+        connection_id: shop.id,
+        external_ref: null,
+        role: "handoff",
+        last_seen_at: context.clock.now().toISOString(),
+      })
+      .execute();
+    expect((await context.services.connections.linkUntracked()).parcels).toBe(1);
+  });
+
   it("stores a code added by hand for a carrier that needs settings, unlinked", async () => {
     const parcel = await context.services.parcels.create({
       carrier: "gls",

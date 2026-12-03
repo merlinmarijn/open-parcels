@@ -89,7 +89,7 @@ export async function linkFallbacks(
               .selectFrom("parcel_connections as followed")
               .select("followed.parcel_id")
               .whereRef("followed.parcel_id", "=", "parcels.id")
-              .where("followed.role", "in", ["primary", "handoff"]),
+              .where("followed.role", "=", "primary"),
           ),
         ),
         eb.and([
