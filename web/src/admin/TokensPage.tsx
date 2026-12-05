@@ -8,12 +8,24 @@ import { formatDateTime, formatRelative } from "../lib/format";
 
 type Scope = ApiToken["scopes"][number];
 const SCOPES: readonly Scope[] = ["read", "write", "admin"];
+const HOUR_MS = 60 * 60 * 1000;
+/** How long a new token lasts; a temporary one is deleted by the server once it has ended. */
+const LIFETIMES = {
+  hour: HOUR_MS,
+  day: 24 * HOUR_MS,
+  week: 7 * 24 * HOUR_MS,
+  month: 30 * 24 * HOUR_MS,
+  year: 365 * 24 * HOUR_MS,
+  never: null,
+} as const;
+type Lifetime = keyof typeof LIFETIMES;
 
 function CreateToken(): ReactNode {
   const create = useCreateToken();
   const tokenRef = useRef<HTMLElement>(null);
   const [copied, setCopied] = useState<string | null>(null);
   const [name, setName] = useState("");
+  const [lifetime, setLifetime] = useState<Lifetime>("day");
 
   /**
    * The clipboard exists only in secure contexts (HTTPS or localhost); over plain HTTP on the LAN
@@ -39,8 +51,10 @@ function CreateToken(): ReactNode {
 
   const submit = (event: SyntheticEvent): void => {
     event.preventDefault();
+    const ms = LIFETIMES[lifetime];
+    const expires_at = ms === null ? null : new Date(Date.now() + ms).toISOString();
     create.mutate(
-      { name: name.trim(), scopes },
+      { name: name.trim(), scopes, expires_at },
       {
         onSuccess: () => {
           setName("");
@@ -69,6 +83,24 @@ function CreateToken(): ReactNode {
                 setName(e.target.value);
               }}
             />
+          )}
+        </Field>
+        <Field label={t.admin.tokens.lifetime} hint={t.admin.tokens.lifetimeHint}>
+          {(id, hint) => (
+            <select
+              id={id}
+              aria-describedby={hint}
+              value={lifetime}
+              onChange={(e) => {
+                setLifetime(e.target.value as Lifetime);
+              }}
+            >
+              {Object.keys(LIFETIMES).map((key) => (
+                <option key={key} value={key}>
+                  {t.admin.tokens.lifetimes[key as Lifetime]}
+                </option>
+              ))}
+            </select>
           )}
         </Field>
         <fieldset className="inline">
@@ -174,6 +206,7 @@ function TokenList(): ReactNode {
                 <th scope="col">{t.admin.tokens.scopes}</th>
                 <th scope="col">{t.admin.tokens.created}</th>
                 <th scope="col">{t.admin.tokens.lastUsed}</th>
+                <th scope="col">{t.admin.tokens.expires}</th>
                 <th scope="col">
                   <span className="visually-hidden">{t.admin.tokens.actions}</span>
                 </th>
@@ -182,7 +215,7 @@ function TokenList(): ReactNode {
             <tbody>
               {tokens.data.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="muted empty">
+                  <td colSpan={6} className="muted empty">
                     {t.admin.tokens.none}
                   </td>
                 </tr>
@@ -195,6 +228,11 @@ function TokenList(): ReactNode {
                   </td>
                   <td>{formatDateTime(token.created_at)}</td>
                   <td>{formatRelative(token.last_used_at)}</td>
+                  <td>
+                    {token.expires_at === null
+                      ? t.admin.tokens.lifetimes.never
+                      : formatDateTime(token.expires_at)}
+                  </td>
                   <td>
                     <button
                       type="button"

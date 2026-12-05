@@ -252,6 +252,15 @@ export class AuthStore {
     }));
   }
 
+  /** Deletes tokens past their end, so a temporary token leaves no row behind. */
+  async pruneExpiredTokens(): Promise<number> {
+    const result = await this.db
+      .deleteFrom("api_tokens")
+      .where("expires_at", "<=", isoNow(this.clock))
+      .executeTakeFirst();
+    return Number(result.numDeletedRows);
+  }
+
   async deleteToken(id: string): Promise<boolean> {
     const result = await this.db.deleteFrom("api_tokens").where("id", "=", id).executeTakeFirst();
     return result.numDeletedRows > 0n;

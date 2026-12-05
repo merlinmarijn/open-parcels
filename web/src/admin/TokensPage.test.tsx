@@ -88,4 +88,36 @@ describe("API tokens", () => {
     expect(calls.some((call) => call.method === "DELETE")).toBe(true);
     confirm.mockRestore();
   });
+
+  it("creates a token that ends after 24 hours unless another lifetime is picked", async () => {
+    const calls = mockApi({
+      "GET /api/v1/session": () => ({ body: SIGNED_IN }),
+      "GET /api/v1/tokens": () => ({ body: [] }),
+      "GET /api/v1/logins": () => ({ body: [] }),
+      "POST /api/v1/tokens": () => ({
+        status: 201,
+        body: { token: "opk_made_up", info: { ...token, last_used_at: null } },
+      }),
+    });
+    const user = userEvent.setup();
+    renderApp("/tokens");
+    await user.type(await screen.findByLabelText("Name"), "Made-up client");
+    await user.click(screen.getByRole("button", { name: "Create token" }));
+    await screen.findByRole("button", { name: "Copy" });
+    const sent = calls.find((call) => call.method === "POST")?.body as { expires_at: string };
+    const hours = (Date.parse(sent.expires_at) - Date.now()) / 3_600_000;
+    expect(hours).toBeGreaterThan(23.9);
+    expect(hours).toBeLessThanOrEqual(24);
+
+    await user.click(screen.getByRole("button", { name: "Done" }));
+    await user.selectOptions(screen.getByLabelText("Valid for"), "never ends");
+    await user.type(screen.getByLabelText("Name"), "Forever");
+    await user.click(screen.getByRole("button", { name: "Create token" }));
+    await waitFor(() => {
+      expect(calls.filter((call) => call.method === "POST")).toHaveLength(2);
+    });
+    expect(calls.filter((call) => call.method === "POST")[1]?.body).toMatchObject({
+      expires_at: null,
+    });
+  });
 });

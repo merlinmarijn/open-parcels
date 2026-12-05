@@ -84,6 +84,11 @@ function maySetStatus(
   if (snapshotAt === null && current.statusAt !== null) {
     return authority === "carrier" && signal === "delivered";
   }
+  // A timed signal is newer than an untimed one: without this a shop whose first answer had no
+  // timeline could never move the status again.
+  if (snapshotAt !== null && current.statusAt === null) {
+    return true;
+  }
   return authority === "carrier";
 }
 

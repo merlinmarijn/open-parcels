@@ -32,6 +32,7 @@ export interface RunningServer {
 async function runMaintenance(services: Services): Promise<void> {
   const sessions = await services.auth.pruneExpiredSessions();
   const logins = await services.logins.pruneExpired();
+  const tokens = await services.auth.pruneExpiredTokens();
   const tombstones = await services.sync.pruneTombstones();
   const events = await services.bus.pruneExpired();
   const images = await services.images.prune();
@@ -39,7 +40,7 @@ async function runMaintenance(services: Services): Promise<void> {
   const collages = await services.collages.prune();
   const retention = await services.parcels.applyRetention(services.config.retention);
   services.logger.debug(
-    { sessions, logins, tombstones, events, images, tiles, collages, ...retention },
+    { sessions, logins, tokens, tombstones, events, images, tiles, collages, ...retention },
     "Maintenance finished.",
   );
 }

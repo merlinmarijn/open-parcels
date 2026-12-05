@@ -34,4 +34,18 @@ describe("API token use", () => {
     await auth.findToken(token);
     expect(await lastUsed()).toBe(context.clock.now().toISOString());
   });
+
+  it("deletes a temporary token once it has ended", async () => {
+    const { auth } = context.services;
+    const end = new Date(context.clock.now().getTime() + 24 * 3600_000).toISOString();
+    const { token } = await auth.createToken("temp", ["read"], end);
+    await auth.createToken("kept", ["read"], null);
+    expect(await auth.pruneExpiredTokens()).toBe(0);
+    expect(await auth.findToken(token)).toBeDefined();
+
+    context.clock.advance(24 * 3600_000);
+    expect(await auth.findToken(token)).toBeUndefined();
+    expect(await auth.pruneExpiredTokens()).toBe(1);
+    expect((await auth.listTokens()).map((t) => t.name)).toEqual(["kept"]);
+  });
 });
