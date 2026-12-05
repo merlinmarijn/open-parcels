@@ -118,7 +118,14 @@ function resolve(input: BuildInput, lead: OrderTile, events: readonly SnapshotEv
     ...events.map((event) => ({ text: event.rawStatus })),
     ...(lead.statusText === "" ? [] : [{ text: lead.statusText }]),
   ];
-  const latest: RawStatus = milestone === null ? {} : { code: milestone };
+  // A delivery on the timeline is final, even when the milestone lags behind (seen with
+  // Dragonfly hand-offs: the milestone stays at the start while the timeline says delivered).
+  const deliveredEvent = events.some((event) => event.status === "delivered");
+  const latest: RawStatus = deliveredEvent
+    ? { code: "DELIVERED" }
+    : milestone === null
+      ? {}
+      : { code: milestone };
   const resolved = resolveStatus(input.rules, AMAZON_ID, latest, fallbacks);
   if (resolved.source === "unknown" && lead.statusText !== "") {
     input.report("order_text", maskDigits(lead.statusText));

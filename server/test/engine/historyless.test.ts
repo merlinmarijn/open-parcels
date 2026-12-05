@@ -37,6 +37,28 @@ describe("a connection without history", () => {
     });
   });
 
+  it("lets a timed shop answer move a status no timed scan set", () => {
+    const untimed = { ...SCANNED, status: "registered" as const, statusAt: null };
+    const timed = snapshot({
+      carrier: "dragonfly",
+      trackingNumber: "AMZNL0000000000009",
+      status: "delivered",
+      rawStatus: "Delivered",
+      history: [
+        {
+          at: "2026-11-18T20:06:00.000Z",
+          status: "delivered",
+          rawStatus: "Delivered",
+          location: null,
+        },
+      ],
+    });
+    expect(mergeParcel(untimed, timed, "secondary")).toMatchObject({
+      status: "delivered",
+      delivered: true,
+    });
+  });
+
   it("sets the status while nothing timed is stored", () => {
     const untimed = { ...SCANNED, statusAt: null };
     expect(mergeParcel(untimed, bare("in_transit"), "carrier").status).toBe("in_transit");

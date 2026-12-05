@@ -259,6 +259,20 @@ describe("Amazon account", () => {
     expect(dpd?.handoff).toEqual({ carrier: "dpd", trackingNumber: "01234567890123" });
   });
 
+  it("takes a delivery on the timeline over a milestone that lags behind", async () => {
+    const line: TileSpec = { ...BY_DPD, shipmentId: "SHIPLAG1", status: "Ankunft heute" };
+    const page = trackPage({
+      trackingId: "01234567890124",
+      shortStatus: "IN_TRANSIT",
+      milestone: "ORDERED",
+      carrierLine: "Delivered by DPDDE",
+      events: [{ date: "Heute", time: "08:06", message: "Delivered to customer" }],
+    });
+    const h = harness(storefront([line], { SHIPLAG1: page }));
+    const [built] = (await readAccount(h.context, rules)).snapshots;
+    expect(built).toMatchObject({ status: "delivered", delivered: true });
+  });
+
   it("gives each item its order line's product image, the larger one when offered", async () => {
     const withImages: TileSpec[] = [
       {
