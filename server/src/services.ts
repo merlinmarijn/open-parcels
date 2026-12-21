@@ -1,5 +1,6 @@
 import { userAgent } from "./version.js";
 import { announceUses } from "./auth/use-events.js";
+import { createHash } from "node:crypto";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Kysely } from "kysely";
@@ -188,6 +189,23 @@ function mailInterpreters(reader: EmailRuleReader, interpret: MailInterpreter | 
   };
 }
 
+/**
+ * Names the email rules in use: the shared rules' version, the providers' email rules and the
+ * custom ones. The first two are fixed per release; custom rules are hashed on every call.
+ */
+function rulesVersion(registry: ProviderRegistry, reader: EmailRuleReader): () => string {
+  const fixed = JSON.stringify([
+    reader.version,
+    registry.list().map((provider) => [provider.info.id, provider.emailRules]),
+  ]);
+  return () =>
+    createHash("sha256")
+      .update(fixed)
+      .update(JSON.stringify(reader.custom))
+      .digest("hex")
+      .slice(0, 16);
+}
+
 /** The inbox watcher, the email lab and the custom email rules, all reading one rule reader. */
 async function mailServices(
   deps: ServiceDeps,
@@ -217,6 +235,7 @@ async function mailServices(
   await customRules.load();
   const clientFactory = deps.mailClientFactory ?? imapClientFactory;
   const mail = new MailWatcher({
+    rulesVersion: rulesVersion(registry, ruleReader),
     db,
     secrets: deps.secrets,
     connections,

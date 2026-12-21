@@ -72,10 +72,17 @@ export function isGenericInboxLabel(label: string, host: string): boolean {
   return label === "Mailbox" || label === `Mailbox ${host}`;
 }
 
-/** Progress per folder, kept in the encrypted session store. */
+/**
+ * Progress per folder, kept in the encrypted session store. `rules` names the email rules the
+ * folder was last read with; when they change, the first-sync window is read again.
+ */
 export const mailProgressSchema = z.record(
   z.string(),
-  z.object({ uidValidity: z.string(), lastUid: z.number().int().nonnegative() }),
+  z.object({
+    uidValidity: z.string(),
+    lastUid: z.number().int().nonnegative(),
+    rules: z.string().optional(),
+  }),
 );
 export type MailProgress = z.infer<typeof mailProgressSchema>;
 

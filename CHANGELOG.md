@@ -2,6 +2,14 @@
 
 ## Unreleased (2.0.0-dev)
 
+### Fixed: new email rules read the inbox's recent emails again
+
+An inbox read only emails newer than the last one it had seen, so emails that arrived before an
+update with better rules stayed unread by those rules until a manual re-read. Each folder now
+remembers which email rules (shared, providers' and custom) it was read with; when they change, the
+next sync reads the first-sync window (`initialDays`) again. Like the email lab's re-read it is
+additive: nothing stored is removed and an email read twice adds no second history entry.
+
 ### Added: Dragonfly, Galaxus, MyParcel and more Dutch emails (rules 2.0.0-dev.15.3)
 
 Dragonfly reads its Dutch notifications (`nl.dragonflyinternational.com`, rule

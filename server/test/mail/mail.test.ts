@@ -258,6 +258,38 @@ describe("mail watcher", () => {
     ).toEqual(["FP0001", "FP0002", "FP0003"]);
   });
 
+  it("reads the first-sync window again once the email rules change, then only new mail", async () => {
+    mailbox.add(1, "2026-11-16T10:00:00Z", "First FP0001");
+    mailbox.add(2, "2026-11-17T10:00:00Z", "Newsletter");
+    const id = await addMailbox();
+    mailbox.fetched = [];
+    await context.services.mail.syncNow(id);
+    await context.services.mail.settled(id);
+    expect(mailbox.fetched).toEqual([]);
+
+    await context.services.customRules.put("parcel-unitshop", {
+      id: "parcel-unitshop",
+      name: "Unit shop",
+      kind: "parcel",
+      senders: { domains: ["unit-shop.example"] },
+      carrier: "dhl",
+      extract: { tracking_number: [{ pattern: "Code (?<tracking_number>UNIT\\d{6})" }] },
+      require: ["tracking_number"],
+      tests: [{ fixture: "unit.eml", expect: [] }],
+    });
+    mailbox.add(3, "2026-11-18T10:00:00Z", "Third FP0003");
+    await context.services.mail.syncNow(id);
+    await context.services.mail.settled(id);
+    expect(mailbox.fetched).toEqual([1, 2, 3]);
+
+    mailbox.fetched = [];
+    await context.services.mail.syncNow(id);
+    await context.services.mail.settled(id);
+    expect(mailbox.fetched).toEqual([]);
+    const parcels = await context.services.parcels.repository.list({}, false);
+    expect(parcels.map((parcel) => parcel.tracking_number).sort()).toEqual(["FP0001", "FP0003"]);
+  });
+
   it("starts over when the folder's UIDVALIDITY changes", async () => {
     mailbox.add(5, "2026-11-17T10:00:00Z", "First FP0001");
     const id = await addMailbox();

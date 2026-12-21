@@ -55,6 +55,12 @@ export interface MailWatcherDeps {
   readonly followUp: (connectionId: string) => Promise<void>;
   /** Carries each sync's progress to live clients (`connection.sync_progress`). */
   readonly bus: EventBus;
+  /**
+   * Names the email rules in use (shared, providers' and custom). When it differs from the one a
+   * folder was last read with, the folder's first-sync window is read again, so emails the old
+   * rules missed are found without a manual re-read. Unset: never read again.
+   */
+  readonly rulesVersion?: () => string;
 }
 
 const SYNC_PHASES = ["connecting", "searching", "reading", "saving", "done", "failed"] as const;
@@ -502,10 +508,13 @@ export class MailWatcher {
       this.#step(connectionId, sync, "searching", folder);
       const { uidValidity } = await connection.client.open(folder);
       const known = progress[folder];
+      const rules = this.deps.rulesVersion?.();
       let lastUid = known?.uidValidity === uidValidity ? known.lastUid : 0;
-      const readUpTo = lastUid;
+      // New rules: the window is read again (additive, an email read twice adds no second entry).
+      const current = known?.uidValidity === uidValidity && (rules ?? known.rules) === known.rules;
+      const readUpTo = current ? lastUid : 0;
       let messages: AsyncIterable<FetchedMessage>;
-      if (known?.uidValidity === uidValidity) {
+      if (current) {
         messages = connection.client.fetchAfter(lastUid);
         this.#step(connectionId, sync, "reading", folder);
       } else {
@@ -549,7 +558,7 @@ export class MailWatcher {
         }
         this.#publish(connectionId, sync, false);
       }
-      progress = { ...progress, [folder]: { uidValidity, lastUid } };
+      progress = { ...progress, [folder]: { uidValidity, lastUid, rules } };
     }
     const items = snapshots.length + returns.length + orders.length;
     this.#step(connectionId, sync, "saving", null, items);

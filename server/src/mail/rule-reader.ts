@@ -67,6 +67,11 @@ export class EmailRuleReader {
     return new EmailRuleReader(this.rules, this.timeZone, custom);
   }
 
+  /** The shared rules' version (the rules package's). */
+  get version(): string {
+    return this.rules.version;
+  }
+
   /** Ids of the shared rules: a custom rule may not reuse one. */
   sharedIds(): ReadonlySet<string> {
     return new Set(this.rules.mailRules.map((rule) => rule.id));

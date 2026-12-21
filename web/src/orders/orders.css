@@ -26,9 +26,52 @@
   font-size: var(--text-sm);
 }
 
+.return-head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.return-head-text {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+}
+
+/* Long shop titles ("Reolink 2K+ Video Doorbell Wi-Fi with…") stay two lines; the rest is in the tooltip. */
 .return-card h3 {
+  display: -webkit-box;
   margin: 0;
+  overflow: hidden;
   font-size: var(--text-md);
+  font-weight: 600;
+  line-height: 1.35;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.return-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px var(--space-3);
+  min-width: 0;
+}
+
+.return-meta a.mono {
+  min-width: 0;
+  font-size: var(--text-xs);
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.return-meta a.mono:hover {
+  color: var(--text-soft);
 }
 
 .order-head {

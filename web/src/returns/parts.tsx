@@ -76,74 +76,91 @@ export function ReturnCard({
   const cost = costLabel(entry.cost);
   const refund = refundLabel(entry.refund);
   const title = entry.items.map((item) => item.title).join(", ");
+  const hasFacts =
+    entry.return_by !== null ||
+    entry.drop_off.length > 0 ||
+    cost !== null ||
+    refund !== null ||
+    entry.reason !== null ||
+    entry.tracking_number !== null;
   return (
     <section className="glass-panel return-card" aria-labelledby={titleId}>
-      <div className="order-head">
+      <div className="return-head">
         <span className="order-icon return-icon" aria-hidden="true">
           <Undo2 size={18} />
         </span>
-        <div className="order-head-text">
-          <h3 id={titleId}>{title === "" ? t.returns.untitled : title}</h3>
-          {showOrder ? (
-            <Link to="/orders/$orderId" params={{ orderId: entry.order_id }} className="mono muted">
-              {entry.shop} {entry.order_number}
-            </Link>
-          ) : null}
+        <div className="return-head-text">
+          <h3 id={titleId} title={title === "" ? undefined : title}>
+            {title === "" ? t.returns.untitled : title}
+          </h3>
+          <div className="return-meta">
+            <ReturnStatusBadge status={entry.status} />
+            {showOrder ? (
+              <Link
+                to="/orders/$orderId"
+                params={{ orderId: entry.order_id }}
+                className="mono muted"
+              >
+                {entry.shop} {entry.order_number}
+              </Link>
+            ) : null}
+          </div>
         </div>
-        <ReturnStatusBadge status={entry.status} />
       </div>
-      <dl className="return-facts">
-        {entry.return_by === null ? null : (
-          <>
-            <dt>{t.returns.returnBy}</dt>
-            <dd>{formatDay(entry.return_by)}</dd>
-          </>
-        )}
-        {entry.drop_off.length === 0 ? null : (
-          <>
-            <dt>{t.returns.dropOff}</dt>
-            <dd>
-              <ul className="return-drop-off">
-                {entry.drop_off.map((option) => (
-                  <li key={dropOffLabel(option)}>{dropOffLabel(option)}</li>
-                ))}
-              </ul>
-            </dd>
-          </>
-        )}
-        {cost === null ? null : (
-          <>
-            <dt>{t.returns.cost}</dt>
-            <dd>{cost}</dd>
-          </>
-        )}
-        {refund === null ? null : (
-          <>
-            <dt>{t.returns.refund}</dt>
-            <dd>{refund}</dd>
-          </>
-        )}
-        {entry.reason === null ? null : (
-          <>
-            <dt>{t.returns.reason}</dt>
-            <dd>{entry.reason}</dd>
-          </>
-        )}
-        {entry.tracking_number === null ? null : (
-          <>
-            <dt>{t.returns.tracking}</dt>
-            <dd>
-              {entry.parcel_id === null ? (
-                <span className="mono">{entry.tracking_number}</span>
-              ) : (
-                <Link to="/parcels/$parcelId" params={{ parcelId: entry.parcel_id }}>
+      {hasFacts ? (
+        <dl className="return-facts">
+          {entry.return_by === null ? null : (
+            <>
+              <dt>{t.returns.returnBy}</dt>
+              <dd>{formatDay(entry.return_by)}</dd>
+            </>
+          )}
+          {entry.drop_off.length === 0 ? null : (
+            <>
+              <dt>{t.returns.dropOff}</dt>
+              <dd>
+                <ul className="return-drop-off">
+                  {entry.drop_off.map((option) => (
+                    <li key={dropOffLabel(option)}>{dropOffLabel(option)}</li>
+                  ))}
+                </ul>
+              </dd>
+            </>
+          )}
+          {cost === null ? null : (
+            <>
+              <dt>{t.returns.cost}</dt>
+              <dd>{cost}</dd>
+            </>
+          )}
+          {refund === null ? null : (
+            <>
+              <dt>{t.returns.refund}</dt>
+              <dd>{refund}</dd>
+            </>
+          )}
+          {entry.reason === null ? null : (
+            <>
+              <dt>{t.returns.reason}</dt>
+              <dd>{entry.reason}</dd>
+            </>
+          )}
+          {entry.tracking_number === null ? null : (
+            <>
+              <dt>{t.returns.tracking}</dt>
+              <dd>
+                {entry.parcel_id === null ? (
                   <span className="mono">{entry.tracking_number}</span>
-                </Link>
-              )}
-            </dd>
-          </>
-        )}
-      </dl>
+                ) : (
+                  <Link to="/parcels/$parcelId" params={{ parcelId: entry.parcel_id }}>
+                    <span className="mono">{entry.tracking_number}</span>
+                  </Link>
+                )}
+              </dd>
+            </>
+          )}
+        </dl>
+      ) : null}
       {entry.label_url === null ? null : (
         <a
           href={entry.label_url}
