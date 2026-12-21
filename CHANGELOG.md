@@ -2,6 +2,17 @@
 
 ## Unreleased (2.0.0-dev)
 
+### Added: Dragonfly, Galaxus, MyParcel and more Dutch emails (rules 2.0.0-dev.15.3)
+
+Dragonfly reads its Dutch notifications (`nl.dragonflyinternational.com`, rule
+`parcel-dragonfly-nl`): received, today, within the hour, delivered. Amazon.nl: `order-amazon-nl`
+also reads "Delivery update" and "delivery attempted" emails, and `return-amazon` reads returns and
+refunds from `retour@amazon.nl`. The vendored rules `2.0.0-dev.15.3` add Galaxus and Digitec
+(`order-galaxus`, `parcel-galaxus`), shops that ship through MyParcel (`parcel-myparcel`, carrier
+from the "Vervoerder:" line), AliExpress's Dutch order and package updates, Temu's relayed DHL
+notices ("Your Temu package is arriving soon") and bol partner sellers' GLS "bezorgd bij de buren"
+emails. Read missed emails again with the email lab's re-read.
+
 ### Fixed: one parcel per shop shipment while the shop renames it
 
 A shop renames a shipment as it moves (Amazon: an order line, then its shipment id, then the

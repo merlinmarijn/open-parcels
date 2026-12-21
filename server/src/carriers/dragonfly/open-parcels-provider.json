@@ -27,5 +27,8 @@
     "secrets": [],
     "session": false,
     "user_agent": false
+  },
+  "email": {
+    "from_domains": [".nl.dragonflyinternational.com", ".dragonflyshipping.nl"]
   }
 }

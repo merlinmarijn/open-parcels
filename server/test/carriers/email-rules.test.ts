@@ -47,6 +47,7 @@ describe("email rules of built-in providers", () => {
       "amazon",
       "dhl",
       "dpd",
+      "dragonfly",
       "gofo",
       "hermes",
       "pdn_express",

@@ -178,7 +178,7 @@ export const AMAZON_EMAIL_RULES: readonly EmailRuleDefinition[] = [
       local_parts: ["auto-bevestiging", "verzending-volgen", "update-bestelling", "order-update"],
     },
     subject: [
-      "^(?:ordered|besteld|dispatched|shipped|verzonden|out for delivery|onderweg voor bezorging|arriving today|wordt vandaag bezorgd|delivered|bezorgd|item cancell?ed|geannuleerd)",
+      "^(?:ordered|besteld|dispatched|shipped|verzonden|out for delivery|onderweg voor bezorging|arriving today|wordt vandaag bezorgd|delivered|bezorgd|item cancell?ed|geannuleerd|delivery update|bezorgupdate|delivery attempted|bezorgpoging)",
       "^your amazon\\.nl order of ",
       "^your order has been cancell?ed|^je bestelling is geannuleerd",
     ],
@@ -204,7 +204,7 @@ export const AMAZON_EMAIL_RULES: readonly EmailRuleDefinition[] = [
       {
         event: "order_shipped",
         patterns: [
-          "^(?:dispatched|shipped|verzonden|out for delivery|onderweg voor bezorging|arriving today|wordt vandaag bezorgd)|has been dispatched",
+          "^(?:dispatched|shipped|verzonden|out for delivery|onderweg voor bezorging|arriving today|wordt vandaag bezorgd|delivery update|bezorgupdate|delivery attempted|bezorgpoging)|has been dispatched",
         ],
         in: ["subject"],
       },
@@ -287,6 +287,17 @@ export const AMAZON_EMAIL_RULES: readonly EmailRuleDefinition[] = [
           },
           // `order-update` is also a shipping sender; with no number it gives no parcel.
           { ruleId: "parcel-amazon", trackingNumbers: [] },
+        ],
+      },
+      {
+        // "Your package is delayed" and "Your delivery was attempted": still on its way.
+        fixture: "amazon-nl-delivery-attempted.eml",
+        expect: [
+          {
+            ruleId: "order-amazon-nl",
+            event: "order_shipped",
+            orderNumbers: ["402-1234567-1234567"],
+          },
         ],
       },
       {
@@ -602,10 +613,11 @@ export const AMAZON_EMAIL_RULES: readonly EmailRuleDefinition[] = [
         "returns",
         "no-reply",
         "payments-messages",
+        "retour",
       ],
     },
     subject: [
-      "return label|your return|refund|rücksendung|rückgabe|erstattung|zwrot|rimborso|rimborsato",
+      "return label|your return|refund|rücksendung|rückgabe|erstattung|zwrot|rimborso|rimborsato|retour|terugbetaling",
     ],
     exclude: ["^(?:delivered|out for delivery|dispatched|zugestellt):"],
     carrier_from: "carrier",
@@ -626,7 +638,7 @@ export const AMAZON_EMAIL_RULES: readonly EmailRuleDefinition[] = [
     event_keywords: [
       {
         event: "refund_issued",
-        patterns: ["refund|erstattung|zwrot kosztów|rimborsato|rimborso"],
+        patterns: ["refund|erstattung|zwrot kosztów|rimborsato|rimborso|terugbetaling"],
         in: ["subject"],
       },
       {
@@ -635,7 +647,7 @@ export const AMAZON_EMAIL_RULES: readonly EmailRuleDefinition[] = [
       },
       {
         event: "return_started",
-        patterns: ["return label|your return|rücksendung|rückgabe|zwrot przedmiotu"],
+        patterns: ["return label|your return|rücksendung|rückgabe|zwrot przedmiotu|retour"],
         in: ["subject"],
       },
     ],
@@ -671,6 +683,28 @@ export const AMAZON_EMAIL_RULES: readonly EmailRuleDefinition[] = [
             event: "return_started",
             carrier: "royalmail",
             orderNumbers: ["203-3333333-4444444"],
+          },
+        ],
+      },
+      {
+        fixture: "amazon-nl-return-dropped-off.eml",
+        expect: [
+          {
+            ruleId: "return-amazon",
+            kind: "return",
+            event: "return_started",
+            orderNumbers: ["402-1234567-1234567"],
+          },
+        ],
+      },
+      {
+        fixture: "amazon-nl-refund.eml",
+        expect: [
+          {
+            ruleId: "return-amazon",
+            kind: "return",
+            event: "refund_issued",
+            orderNumbers: ["402-1234567-1234567"],
           },
         ],
       },

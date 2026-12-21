@@ -1,0 +1,12 @@
+From: "Amazon.nl" <update-bestelling@amazon.nl>
+To: jan.jansen@example.com
+Subject: delivery attempted: Example item
+Date: Tue, 01 Dec 2026 19:30:00 +0100
+Content-Type: text/plain; charset=utf-8
+
+Your delivery was attempted
+Delivery attempted today at 7:21 pm
+Order #
+402-1234567-1234567
+Track package
+https://www.amazon.nl/progress-tracker/package?orderId=402-1234567-1234567&shipmentId=Example

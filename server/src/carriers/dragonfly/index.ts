@@ -24,6 +24,7 @@ import {
   type ParcelStatus,
   rulesTrackingUrl,
 } from "../../provider/api.js";
+import { DRAGONFLY_EMAIL_RULES } from "./email-rules.js";
 
 const CARRIER_ID = "dragonfly";
 
@@ -199,6 +200,7 @@ export const dragonfly = defineCarrier<Config, unknown>({
   id: CARRIER_ID,
   configSchema,
   secretSchema: z.unknown(),
+  emailRules: DRAGONFLY_EMAIL_RULES,
   signIn: { type: "none" },
   http: {
     limits: {
