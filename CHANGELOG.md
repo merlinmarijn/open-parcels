@@ -2,6 +2,13 @@
 
 ## Unreleased (2.0.0-dev)
 
+### Added: Filamentor, BeyondWell, ALLSAFE and Epic Games emails (rules 2.0.0-dev.15.4)
+
+The vendored rules `2.0.0-dev.15.4` read the order and shipping emails of Filamentor
+(`order-filamentor`, `parcel-filamentor`: PPL tracking numbers), BeyondWell (`order-beyondwell`,
+`parcel-beyondwell`: carrier from the "postnl trackingnummer" line) and ALLSAFE (`order-allsafe`,
+`parcel-allsafe`: DPD), and Epic Games Store receipts as digital orders (`order-epic-games`).
+
 ### Fixed: new email rules read the inbox's recent emails again
 
 An inbox read only emails newer than the last one it had seen, so emails that arrived before an
